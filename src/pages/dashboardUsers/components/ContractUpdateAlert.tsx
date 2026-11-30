@@ -1,6 +1,8 @@
 import { Grid } from '@mui/material';
 import { MIAlert } from '@pagopa/mui-italia';
+import { usePermissions } from '@pagopa/selfcare-common-frontend/lib';
 import useErrorDispatcher from '@pagopa/selfcare-common-frontend/lib/hooks/useErrorDispatcher';
+import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Product } from '../../../model/Product';
@@ -14,11 +16,15 @@ type Props = {
 export default function ContractUpdateAlert({ partyId, products }: Readonly<Props>) {
   const { t } = useTranslation();
   const addError = useErrorDispatcher();
+  const { hasPermission } = usePermissions();
   const productIds = products
-    .filter((product) => product.contractEnabled)
+    .filter(
+      (product) => product.contractEnabled && hasPermission(product.id, Actions.ViewContract)
+    )
     .map((product) => product.id)
     .sort()
     .join(',');
+
   const [status, setStatus] = useState<{
     partyId: string;
     productIds: string;
@@ -61,7 +67,10 @@ export default function ContractUpdateAlert({ partyId, products }: Readonly<Prop
   const pendingProducts =
     status?.partyId === partyId && status.productIds === productIds
       ? products.filter(
-          (product) => product.contractEnabled && status.pendingProductIds.includes(product.id)
+          (product) =>
+            product.contractEnabled &&
+            hasPermission(product.id, Actions.ViewContract) &&
+            status.pendingProductIds.includes(product.id)
         )
       : [];
 

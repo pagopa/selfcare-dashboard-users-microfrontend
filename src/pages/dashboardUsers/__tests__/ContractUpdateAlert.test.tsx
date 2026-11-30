@@ -1,7 +1,9 @@
 import { ThemeProvider } from '@mui/material';
 import { theme } from '@pagopa/mui-italia';
+import { usePermissions } from '@pagopa/selfcare-common-frontend/lib';
 import { act, render as renderWithTestingLibrary, screen, waitFor } from '@testing-library/react';
 import useErrorDispatcher from '@pagopa/selfcare-common-frontend/lib/hooks/useErrorDispatcher';
+import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { ReactElement } from 'react';
 import { DocumentStatusResource } from '../../../api/generated/b4f-dashboard/DocumentStatusResource';
 import { StatusEnum } from '../../../api/generated/b4f-dashboard/ProductsResource';
@@ -11,6 +13,10 @@ import ContractUpdateAlert from '../components/ContractUpdateAlert';
 
 vi.mock('../../../services/documentsService', () => ({
   fetchDocumentStatus: vi.fn(),
+}));
+
+vi.mock('@pagopa/selfcare-common-frontend/lib', () => ({
+  usePermissions: vi.fn(),
 }));
 
 vi.mock('@pagopa/selfcare-common-frontend/lib/hooks/useErrorDispatcher', () => ({
@@ -27,6 +33,12 @@ const render = (ui: ReactElement) =>
 
 beforeEach(() => {
   vi.mocked(useErrorDispatcher).mockReturnValue(addError);
+  vi.mocked(usePermissions).mockReturnValue({
+    hasPermission: vi.fn().mockReturnValue(true),
+    getProductPermissions: vi.fn(),
+    getAllProductsWithPermission: vi.fn(),
+    productPermissions: [],
+  });
 });
 
 const product = (id: string, title: string, contractEnabled?: boolean): Product => ({
@@ -70,6 +82,32 @@ test('batches only eligible products and shows the Figma copy only for in-progre
   );
   expect(screen.getByRole('alert')).toHaveStyle({ backgroundColor: theme.colors.info[100] });
   expect(getDocumentStatus).toHaveBeenCalledExactlyOnceWith('party-1', ['prod-io', 'prod-pagopa']);
+});
+
+test('requests document status only for products with ViewContract permission', async () => {
+  const hasPermission = vi.fn(
+    (productId: string, action: string) =>
+      action === Actions.ViewContract && productId === 'prod-pagopa'
+  );
+  vi.mocked(usePermissions).mockReturnValue({
+    hasPermission,
+    getProductPermissions: vi.fn(),
+    getAllProductsWithPermission: vi.fn(),
+    productPermissions: [],
+  });
+  getDocumentStatus.mockResolvedValue({
+    products: [
+      { productId: 'prod-io', contractUpdateInProgress: true },
+      { productId: 'prod-pagopa', contractUpdateInProgress: true },
+    ],
+  });
+
+  render(<ContractUpdateAlert partyId="party-1" products={products} />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('per il prodotto pagoPA.');
+  expect(getDocumentStatus).toHaveBeenCalledExactlyOnceWith('party-1', ['prod-pagopa']);
+  expect(hasPermission).toHaveBeenCalledWith('prod-io', Actions.ViewContract);
+  expect(hasPermission).toHaveBeenCalledWith('prod-pagopa', Actions.ViewContract);
 });
 
 test('lists both pending products and preserves the banner without refetching on tab changes or rerenders', async () => {
