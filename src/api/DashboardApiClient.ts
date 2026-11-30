@@ -11,6 +11,7 @@ import { ProductRole } from '../model/ProductRole';
 import { ENV } from '../utils/env';
 import { CheckUserResponse } from './generated/b4f-dashboard/CheckUserResponse';
 import { WithDefaultsT, createClient } from './generated/b4f-dashboard/client';
+import { DocumentStatusResource } from './generated/b4f-dashboard/DocumentStatusResource';
 import { InstitutionUserDetailsResource } from './generated/b4f-dashboard/InstitutionUserDetailsResource';
 import { PageUserGroupPlainResource } from './generated/b4f-dashboard/PageUserGroupPlainResource';
 import { ProductUserResource } from './generated/b4f-dashboard/ProductUserResource';
@@ -50,6 +51,17 @@ const onRedirectToLogin = () =>
   );
 
 export const DashboardApi = {
+  getDocumentStatus: async (
+    institutionId: string,
+    productIds: Array<string>
+  ): Promise<DocumentStatusResource> => {
+    const result = await apiClient.getDocumentStatusUsingGET({
+      institutionId,
+      productIds: productIds.join(','),
+    });
+    return extractResponse(result, 200, onRedirectToLogin);
+  },
+
   getPartyProductUsers: async (
     institutionId: string,
     productId?: string,

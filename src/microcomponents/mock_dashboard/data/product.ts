@@ -9,6 +9,7 @@ export const mockedPartyProducts: Array<Product> = [
     title: 'App IO',
     description: 'App IO description',
     id: 'prod-io',
+    contractEnabled: true,
     status: StatusEnum.ACTIVE,
     activationDateTime: new Date(2021, 1, 1),
     urlPublic: 'https://io.italia.it/ ',
@@ -28,6 +29,7 @@ export const mockedPartyProducts: Array<Product> = [
   {
     logo: 'https://selcdcheckoutsa.z6.web.core.windows.net/resources/products/prod-pn/logo.svg',
     id: 'prod-pn',
+    contractEnabled: true,
     title: 'Piattaforma Notifiche',
     description: 'Piattaforma Notifiche description',
     status: StatusEnum.ACTIVE,

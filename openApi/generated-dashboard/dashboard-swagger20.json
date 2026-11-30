@@ -77,6 +77,75 @@
         "summary": "createDelegation"
       }
     },
+    "/v1/documents/status": {
+      "get": {
+        "produces": [
+          "application/json",
+          "application/problem+json"
+        ],
+        "parameters": [
+          {
+            "description": "Institution's unique internal identifier",
+            "in": "query",
+            "name": "institutionId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "List of product identifiers",
+            "in": "query",
+            "name": "productIds",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/DocumentStatusResource"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "global"
+            ]
+          }
+        ],
+        "tags": [
+          "documents"
+        ],
+        "description": "Service to get, for each requested product of an institution, whether the contract update is required and whether a contract update request is in progress",
+        "operationId": "getDocumentStatusUsingGET",
+        "summary": "getDocumentStatus"
+      }
+    },
     "/v1/institutions/products": {
       "get": {
         "produces": [
@@ -3852,6 +3921,18 @@
       },
       "type": "object"
     },
+    "DocumentStatusResource": {
+      "properties": {
+        "products": {
+          "description": "Contractual status of the requested products",
+          "items": {
+            "$ref": "#/definitions/ProductDocumentStatusResource"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "GeographicTaxonomy": {
       "properties": {
         "code": {
@@ -4565,6 +4646,24 @@
       ],
       "type": "object"
     },
+    "ProductDocumentStatusResource": {
+      "description": "Contractual status of the requested products",
+      "properties": {
+        "contractUpdateInProgress": {
+          "description": "Boolean indicating whether a not expired contract update request is pending for the product",
+          "type": "boolean"
+        },
+        "contractUpdateRequired": {
+          "description": "Boolean indicating whether the institution must update the contract of the product",
+          "type": "boolean"
+        },
+        "productId": {
+          "description": "Product's unique identifier",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "ProductInfoResource": {
       "description": "Authorized user product",
       "properties": {
@@ -4818,6 +4917,9 @@
             "$ref": "#/definitions/SubProductResource"
           },
           "type": "array"
+        },
+        "contractEnabled": {
+          "type": "boolean"
         },
         "delegable": {
           "description": "If a product is delegable to a technical partner",

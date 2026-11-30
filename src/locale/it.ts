@@ -361,6 +361,13 @@ export default {
   },
   usersPage: {
     title: 'Utenti',
+    contractUpdate: {
+      single:
+        'C’è una richiesta di modifica in corso per il prodotto {{products}}. Ti consigliamo di non modificare gli utenti finché il contratto non è firmato e caricato, poiché le modifiche verrebbero annullate.',
+      multiple:
+        'C’è una richiesta di modifica in corso per {{products}}. Ti consigliamo di non modificare gli utenti finché il contratto non è firmato e caricato, poiché le modifiche verrebbero annullate.',
+      productSeparator: ' e ',
+    },
     generic: {
       subTitle:
         'Visualizza e gestisci i ruoli assegnati agli utenti per i prodotti a cui l’ente ha aderito.',
