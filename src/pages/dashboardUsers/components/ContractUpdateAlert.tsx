@@ -1,4 +1,5 @@
-import { Alert, Grid } from '@mui/material';
+import { Grid } from '@mui/material';
+import { MIAlert } from '@pagopa/mui-italia';
 import useErrorDispatcher from '@pagopa/selfcare-common-frontend/lib/hooks/useErrorDispatcher';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,7 +71,7 @@ export default function ContractUpdateAlert({ partyId, products }: Readonly<Prop
 
   return (
     <Grid item xs={12} mt={5}>
-      <Alert severity="info">
+      <MIAlert severity="info">
         {t(
           pendingProducts.length === 1
             ? 'usersPage.contractUpdate.single'
@@ -81,7 +82,7 @@ export default function ContractUpdateAlert({ partyId, products }: Readonly<Prop
               .join(t('usersPage.contractUpdate.productSeparator')),
           }
         )}
-      </Alert>
+      </MIAlert>
     </Grid>
   );
 }

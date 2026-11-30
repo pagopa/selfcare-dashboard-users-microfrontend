@@ -1,5 +1,8 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { ThemeProvider } from '@mui/material';
+import { theme } from '@pagopa/mui-italia';
+import { act, render as renderWithTestingLibrary, screen, waitFor } from '@testing-library/react';
 import useErrorDispatcher from '@pagopa/selfcare-common-frontend/lib/hooks/useErrorDispatcher';
+import { ReactElement } from 'react';
 import { DocumentStatusResource } from '../../../api/generated/b4f-dashboard/DocumentStatusResource';
 import { StatusEnum } from '../../../api/generated/b4f-dashboard/ProductsResource';
 import { Product } from '../../../model/Product';
@@ -16,6 +19,11 @@ vi.mock('@pagopa/selfcare-common-frontend/lib/hooks/useErrorDispatcher', () => (
 
 const getDocumentStatus = vi.mocked(fetchDocumentStatus);
 const addError = vi.fn();
+
+const render = (ui: ReactElement) =>
+  renderWithTestingLibrary(ui, {
+    wrapper: ({ children }) => <ThemeProvider theme={theme}>{children}</ThemeProvider>,
+  });
 
 beforeEach(() => {
   vi.mocked(useErrorDispatcher).mockReturnValue(addError);
@@ -60,7 +68,7 @@ test('batches only eligible products and shows the Figma copy only for in-progre
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'C’è una richiesta di modifica in corso per il prodotto App IO. Ti consigliamo di non modificare gli utenti finché il contratto non è firmato e caricato, poiché le modifiche verrebbero annullate.'
   );
-  expect(screen.getByRole('alert')).toHaveClass('MuiAlert-standardInfo');
+  expect(screen.getByRole('alert')).toHaveStyle({ backgroundColor: theme.colors.info[100] });
   expect(getDocumentStatus).toHaveBeenCalledExactlyOnceWith('party-1', ['prod-io', 'prod-pagopa']);
 });
 
