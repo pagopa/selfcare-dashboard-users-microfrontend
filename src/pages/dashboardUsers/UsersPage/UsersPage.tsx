@@ -22,6 +22,7 @@ import { DASHBOARD_USERS_ROUTES } from '../../../routes';
 import { EVENTS } from '../../../utils/constants';
 import { ENV } from '../../../utils/env';
 import { getAppArea } from '../../../utils/utils';
+import ContractUpdateAlert from '../components/ContractUpdateAlert';
 import MobileFilter from '../components/MobileFilter';
 import UserTableNoData from '../components/UserTableNoData';
 import UsersProductSection from '../components/UsersProductSection';
@@ -218,6 +219,7 @@ function UsersPage({ party, activeProducts, productsMap, productsRolesMap }: Rea
             </Grid>
           )}
         </Grid>
+        <ContractUpdateAlert partyId={party.partyId} products={activeProducts} />
         {isPagoPaUser() && (
           <Grid container item xs={12} mt={5}>
             <Alert

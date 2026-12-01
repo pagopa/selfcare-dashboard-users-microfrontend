@@ -309,6 +309,13 @@ export default {
   },
   usersPage: {
     title: 'Utilisateurs',
+    contractUpdate: {
+      single:
+        'Une demande de modification est en cours pour le produit {{products}}. Nous vous conseillons de ne pas modifier les utilisateurs tant que le contrat n’est pas signé et chargé, car les modifications seraient annulées.',
+      multiple:
+        'Une demande de modification est en cours pour {{products}}. Nous vous conseillons de ne pas modifier les utilisateurs tant que le contrat n’est pas signé et chargé, car les modifications seraient annulées.',
+      productSeparator: ' et ',
+    },
     generic: {
       subTitle:
         'Visualisez et gérez les rôles affectés aux utilisateurs pour les produits auxquels l’organisme a adhéré.',

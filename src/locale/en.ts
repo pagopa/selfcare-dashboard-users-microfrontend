@@ -308,6 +308,13 @@ export default {
   },
   usersPage: {
     title: 'Users',
+    contractUpdate: {
+      single:
+        'A change request is in progress for the product {{products}}. We recommend not modifying users until the contract is signed and uploaded, as any changes would be overwritten.',
+      multiple:
+        'A change request is in progress for {{products}}. We recommend not modifying users until the contract is signed and uploaded, as any changes would be overwritten.',
+      productSeparator: ' and ',
+    },
     generic: {
       subTitle:
         'View and manage the roles assigned to users for the products to which the organisation has joined.',

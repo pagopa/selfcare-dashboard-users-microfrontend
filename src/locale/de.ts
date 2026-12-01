@@ -309,6 +309,13 @@ export default {
   },
   usersPage: {
     title: 'Benutzer',
+    contractUpdate: {
+      single:
+        'Für das Produkt {{products}} ist eine Änderungsanfrage in Bearbeitung. Wir empfehlen, die Benutzer nicht zu ändern, bis der Vertrag unterzeichnet und hochgeladen ist, da die Änderungen überschrieben würden.',
+      multiple:
+        'Für {{products}} ist eine Änderungsanfrage in Bearbeitung. Wir empfehlen, die Benutzer nicht zu ändern, bis der Vertrag unterzeichnet und hochgeladen ist, da die Änderungen überschrieben würden.',
+      productSeparator: ' und ',
+    },
     generic: {
       subTitle:
         'Anzeigen und Verwalten der den Benutzern zugewiesenen Rollen für die Produkte, die die Körperschaft bearbeitet.',

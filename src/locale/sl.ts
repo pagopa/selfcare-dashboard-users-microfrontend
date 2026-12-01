@@ -310,6 +310,13 @@ export default {
   },
   usersPage: {
     title: 'Uporabniki',
+    contractUpdate: {
+      single:
+        'Za izdelek {{products}} je v teku zahteva za spremembo. Priporočamo, da uporabnikov ne spreminjate, dokler pogodba ni podpisana in naložena, saj bi bile spremembe razveljavljene.',
+      multiple:
+        'Za {{products}} je v teku zahteva za spremembo. Priporočamo, da uporabnikov ne spreminjate, dokler pogodba ni podpisana in naložena, saj bi bile spremembe razveljavljene.',
+      productSeparator: ' in ',
+    },
     generic: {
       subTitle:
         'Visualizza e gestisci i ruoli assegnati agli utenti per i prodotti a cui l’ente ha aderito.',
