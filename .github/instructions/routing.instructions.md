@@ -18,6 +18,9 @@ applyTo: "src/routes.tsx,src/remotes/Routing*.tsx,src/microcomponents/dashboard-
   `withProductRolesMap`, `withSelectedProductRoles`, and `withSelectedProduct`
   decorators according to route flags. Set flags to match page prop requirements;
   update the standalone dashboard decorators if the contract changes.
+- Apply decorators inside a stable route-content component and keep standalone
+  decorator functions stable so query changes do not remount pages or discard
+  form/filter state. Updated page data must still reach the decorated page.
 - The product-users landing page redirects to the institution users page with
   `#<productId>`. Preserve these deep links and the `UsersPage` tab/hash behavior.
 - Permission checks use common-frontend `usePermissions` and `Actions`.

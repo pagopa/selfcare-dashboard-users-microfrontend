@@ -1,4 +1,5 @@
 import { Route } from 'react-router';
+import { useMemo } from 'react';
 import * as H from 'history';
 import { Store } from 'redux';
 import { i18n } from 'i18next';
@@ -56,14 +57,13 @@ export const buildRoutes = (
   decorators: DashboardDecoratorsType,
   rs: RoutesObject,
   basePath?: string
-) : Array<React.ReactElement> =>
+): Array<React.ReactElement> =>
   Object.values(rs).flatMap((route, i) => {
     const { path, exact, component: Component, subRoutes } = route;
-    const WrappedComponent = Component ? reduceDecorators(decorators, route)(Component) : undefined;
     const relativePath =
       basePath && path.startsWith(basePath) ? path.slice(basePath.length).replace(/^\//, '') : path;
     return [
-      ...(WrappedComponent
+      ...(Component
         ? [
             <Route
               key={`${path}-${i}`}
@@ -73,7 +73,9 @@ export const buildRoutes = (
                   : relativePath
               }
               element={
-                <WrappedComponent
+                <RouteContent
+                  route={route}
+                  decorators={decorators}
                   party={party}
                   products={products}
                   activeProducts={activeProducts}
@@ -88,3 +90,20 @@ export const buildRoutes = (
         : []),
     ];
   });
+
+const RouteContent = ({
+  route,
+  decorators,
+  ...pageProps
+}: DashboardPageProps & { route: RouteConfig; decorators: DashboardDecoratorsType }) => {
+  const { withProductRolesMap, withSelectedProductRoles, withSelectedProduct } = decorators;
+  const WrappedComponent = useMemo(
+    () =>
+      reduceDecorators(
+        { withProductRolesMap, withSelectedProductRoles, withSelectedProduct },
+        route
+      )(route.component!),
+    [route, withProductRolesMap, withSelectedProductRoles, withSelectedProduct]
+  );
+  return <WrappedComponent {...pageProps} />;
+};

@@ -9,7 +9,7 @@ import { CONFIG } from '@pagopa/selfcare-common-frontend/lib/config/env';
 import withLogin from '@pagopa/selfcare-common-frontend/lib/decorators/withLogin';
 import { setProductPermissions } from '@pagopa/selfcare-common-frontend/lib/redux/slices/permissionsSlice';
 import { isEmpty } from 'lodash';
-import { Fragment } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Route, Routes, useParams } from 'react-router';
 import { Link } from 'react-router';
@@ -79,15 +79,19 @@ const App = ({
       )
     : undefined;
   const productsMap = products ? buildProductsMap(products) : undefined;
-  const productsRolesMap = party
-    ? products?.reduce((acc: ProductsRolesMap, p: Product) => {
-        // eslint-disable-next-line functional/immutable-data
-        acc[p.id] = productRoles2ProductRolesList(
-          mockedProductRoles.map((r) => ({ ...r, productId: p.id }))
-        );
-        return acc;
-      }, {} as ProductsRolesMap)
-    : undefined;
+  const productsRolesMap = useMemo(
+    () =>
+      party
+        ? products?.reduce((acc: ProductsRolesMap, p: Product) => {
+            // eslint-disable-next-line functional/immutable-data
+            acc[p.id] = productRoles2ProductRolesList(
+              mockedProductRoles.map((r) => ({ ...r, productId: p.id }))
+            );
+            return acc;
+          }, {} as ProductsRolesMap)
+        : undefined,
+    [party, products]
+  );
 
   const availableParties = mockedParties.map((p) => p.partyId).join(', ');
   const availableProducts = mockedPartyProducts.map((p) => p.id).join(', ');
@@ -126,52 +130,53 @@ const App = ({
     )
   );
 
-  const decorators: DashboardDecoratorsType = {
-    withProductRolesMap:
-      (
-        WrappedComponent: React.ComponentType<
-          {
-            decorators: DashboardDecoratorsType;
-          } & DashboardPageProps
-        >
-      ) =>
-      (props: any) =>
-        <WrappedComponent productsRolesMap={productsRolesMap} {...props} />,
+  const decorators = useMemo<DashboardDecoratorsType>(
+    () => ({
+      withProductRolesMap:
+        (
+          WrappedComponent: React.ComponentType<
+            {
+              decorators: DashboardDecoratorsType;
+            } & DashboardPageProps
+          >
+        ) =>
+        (props: any) =>
+          <WrappedComponent productsRolesMap={productsRolesMap} {...props} />,
 
-    withSelectedProductRoles: (WrappedComponent: React.ComponentType<any>) => (props: any) => {
-      // eslint-disable-next-line react-hooks/rules-of-hooks
-      const { productId } = useParams<UrlParams>();
-      const productRolesList = productId ? productsRolesMap?.[productId] : undefined;
-      return <WrappedComponent productRolesList={productRolesList} {...props} />;
-    },
+      withSelectedProductRoles: (WrappedComponent: React.ComponentType<any>) => (props: any) => {
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const { productId } = useParams<UrlParams>();
+        const productRolesList = productId ? productsRolesMap?.[productId] : undefined;
+        return <WrappedComponent productRolesList={productRolesList} {...props} />;
+      },
 
-    withSelectedProduct: (WrappedComponent: React.ComponentType<any>) => (props: any) => {
-      // eslint-disable-next-line react-hooks/rules-of-hooks
-      const { productId } = useParams<UrlParams>();
-      const selectedProduct = productId
-        ? mockedPartyProducts.find((p) => p.id === productId)
-        : undefined;
-      return selectedProduct ? (
-        <WrappedComponent selectedProduct={selectedProduct} {...props} />
-      ) : (
-        <>
-          Product not available! Use one of: <br />
-          {availableProducts}
-        </>
-      );
-    },
-  };
+      withSelectedProduct: (WrappedComponent: React.ComponentType<any>) => (props: any) => {
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const { productId } = useParams<UrlParams>();
+        const selectedProduct = productId
+          ? mockedPartyProducts.find((p) => p.id === productId)
+          : undefined;
+        return selectedProduct ? (
+          <WrappedComponent selectedProduct={selectedProduct} {...props} />
+        ) : (
+          <>
+            Product not available! Use one of: <br />
+            {availableProducts}
+          </>
+        );
+      },
+    }),
+    [productsRolesMap, availableProducts]
+  );
 
   const productPermissions = [...(party?.products ?? [])]
-  .filter((product) => product.productOnBoardingStatus === 'ACTIVE')
-  .map((product) => ({
-    productId: product.productId ?? '',
-    actions: product.userProductActions ? [...product.userProductActions] : [],
-  }));
+    .filter((product) => product.productOnBoardingStatus === 'ACTIVE')
+    .map((product) => ({
+      productId: product.productId ?? '',
+      actions: product.userProductActions ? [...product.userProductActions] : [],
+    }));
 
-dispatch(setProductPermissions(productPermissions));
-
-
+  dispatch(setProductPermissions(productPermissions));
 
   return party && products && activeProducts && productsMap && productsRolesMap ? (
     <ErrorBoundary>
@@ -221,9 +226,9 @@ dispatch(setProductPermissions(productPermissions));
                 path="*"
                 element={
                   <Box>
-                  DASHBOARD
-                  <br />
-                  <Box>{availableRoutesBody}</Box>
+                    DASHBOARD
+                    <br />
+                    <Box>{availableRoutesBody}</Box>
                   </Box>
                 }
               />
