@@ -66,9 +66,9 @@ export default defineConfig(({ mode, command }) => {
             singleton: true,
             requiredVersion: dependencies['react-redux'],
           },
-          'react-router-dom': {
+          'react-router': {
             singleton: true,
-            requiredVersion: dependencies['react-router-dom'],
+            requiredVersion: dependencies['react-router'],
           },
           '@emotion/react': {
             singleton: true,

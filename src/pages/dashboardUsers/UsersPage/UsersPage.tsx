@@ -13,7 +13,7 @@ import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils
 import { isPagoPaUser } from '@pagopa/selfcare-common-frontend/lib/utils/storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useIsMobile } from '../../../hooks/useIsMobile';
 import { Party, PartyRole } from '../../../model/Party';
 import { Product, ProductsMap } from '../../../model/Product';
@@ -73,7 +73,7 @@ function UsersPage({ party, activeProducts, productsMap, productsRolesMap }: Rea
   const [selectedStates, setSelectedStates] = useState<Array<string>>([]);
 
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const onExit = useUnloadEventOnExit();
   const isMobile = useIsMobile('md');
 
@@ -104,7 +104,7 @@ function UsersPage({ party, activeProducts, productsMap, productsRolesMap }: Rea
 
   useEffect(() => {
     if (!canSeeUsers) {
-      history.push(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId: party.partyId }));
+      void history(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId: party.partyId }));
     }
   }, [party.partyId, canSeeUsers]);
 
@@ -206,7 +206,7 @@ function UsersPage({ party, activeProducts, productsMap, productsRolesMap }: Rea
                   onClick={() =>
                     onExit(() =>
                       trackEvent(EVENTS.USER_ADD_START, undefined, () => {
-                        history.push(addUserUrl);
+                        void history(addUserUrl);
                       })
                     )
                   }

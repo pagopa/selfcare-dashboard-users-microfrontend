@@ -1,7 +1,7 @@
 import { UserNotify } from '@pagopa/selfcare-common-frontend/lib/model/UserNotify';
 import { trackEvent } from '@pagopa/selfcare-common-frontend/lib/services/analyticsService';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
-import { History } from 'history';
+import type { NavigateFunction } from 'react-router';
 import { TFunction } from 'i18next';
 import { Party } from '../../../../model/Party';
 import { PartyUserOnCreation } from '../../../../model/PartyUser';
@@ -17,7 +17,7 @@ type Props = {
   t: TFunction<'translation', undefined>;
   addNotify: (notify: UserNotify) => void;
   addError: (error: any) => void;
-  history: History;
+  history: NavigateFunction;
   setLoadingSaveUser: (loading: boolean) => void;
   unregisterUnloadEvent: () => void;
   initialFormData: PartyUserOnCreation;
@@ -77,7 +77,7 @@ export const useSaveUser =
           message: '',
         });
 
-        history.push(
+        void history(
           resolvePathVariables(
             selectedProduct && !isPnpgTheOnlyProduct
               ? DASHBOARD_USERS_ROUTES.PARTY_PRODUCT_USERS.subRoutes.PARTY_PRODUCT_USER_DETAIL.path

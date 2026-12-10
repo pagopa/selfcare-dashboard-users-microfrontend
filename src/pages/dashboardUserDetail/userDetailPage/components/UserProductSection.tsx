@@ -5,7 +5,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { isPagoPaUser } from '@pagopa/selfcare-common-frontend/lib/utils/storage';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../../model/Party';
 import { PartyUserDetail, RenderableProduct } from '../../../../model/PartyUser';
 import { Product } from '../../../../model/Product';
@@ -32,7 +32,7 @@ export default function UserProductSection({
   handleOpenDelete,
 }: Props) {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const { hasPermission } = usePermissions();
 
   const isPnpgProduct = products[0].id.startsWith('prod-pn-pg');
@@ -96,15 +96,13 @@ export default function UserProductSection({
                   fontWeight: 'fontWeightBold',
                 }}
                 onClick={() =>
-                  history.push(
-                    resolvePathVariables(
+                  history(resolvePathVariables(
                       DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.ADD_PRODUCT.path,
                       {
                         partyId: party.partyId,
                         userId: partyUser.id,
                       }
-                    )
-                  )
+                    ))
                 }
               >
                 {t('userDetail.productSection.addButton')}

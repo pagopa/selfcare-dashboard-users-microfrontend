@@ -3,7 +3,7 @@ import { Grid, Tooltip, Typography, styled } from '@mui/material';
 import { ButtonNaked } from '@pagopa/mui-italia';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../model/Party';
 import { PartyUserDetail } from '../../../model/PartyUser';
 import { ProductsMap } from '../../../model/Product';
@@ -47,7 +47,7 @@ const titleTooltipMaxCh = 20;
 
 export default function UserDetail({ roleSection, userInfo, party }: Readonly<Props>) {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   return (
     <Grid container xs={12} m={2}>
       {/* Name */}
@@ -113,12 +113,10 @@ export default function UserDetail({ roleSection, userInfo, party }: Readonly<Pr
         {!userInfo.mobilePhone && userInfo.isCurrentUser ? (
           <ButtonNaked
             onClick={() =>
-              history.push(
-                resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.EDIT_USER.path, {
+              history(resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.EDIT_USER.path, {
                   partyId: party.partyId,
                   userId: userInfo.id,
-                }) + '?activeField=mobilePhone'
-              )
+                }) + '?activeField=mobilePhone')
             }
             startIcon={<AddIcon />}
             color="primary"

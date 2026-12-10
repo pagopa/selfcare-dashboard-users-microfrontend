@@ -2,7 +2,7 @@ import { Grid } from '@mui/material';
 import TitleBox from '@pagopa/selfcare-common-frontend/lib/components/TitleBox';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import ProductNavigationBar from '../../components/ProductNavigationBar';
 import withUserRegistry, { withUserRegistryProps } from '../../decorators/withUserRegistry';
 import { DASHBOARD_USERS_ROUTES } from '../../routes';
@@ -12,15 +12,13 @@ type Props = withUserRegistryProps;
 
 function EditUserRegistryPage({ party, user }: Readonly<Props>) {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
 
   const goBackToUserDetail = () =>
-    history.push(
-      resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.PARTY_USER_DETAIL.path, {
+    history(resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.PARTY_USER_DETAIL.path, {
         partyId: party.partyId,
         userId: user.id,
-      })
-    );
+      }));
 
   return (
     <Grid

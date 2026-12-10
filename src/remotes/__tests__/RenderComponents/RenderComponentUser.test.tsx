@@ -1,7 +1,8 @@
 import { render } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
-import { Route, Router, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
+import Router from '../../../utils/HistoryRouter';
 import { DashboardMicrofrontendPageProps } from '../../../microcomponents/dashboard-routes-utils';
 import App from '../../../microcomponents/mock_dashboard/App';
 import { createStore } from '../../../redux/store';
@@ -26,19 +27,22 @@ export const renderComponent = (
   const history = injectedHistory ? injectedHistory : createMemoryHistory();
 
   const appRouting = (props: DashboardMicrofrontendPageProps) => [
-    <Route key="RoutingUsers" path={ENV.ROUTES.USERS} exact={false}>
-      <RoutingUsers {...props} />
-    </Route>,
+    <Route
+      key="RoutingUsers"
+      path="users/*"
+      element={<RoutingUsers {...props} />}
+    />,
   ];
 
   render(
     <Router history={history}>
       <Provider store={store}>
-        <Switch>
-          <Route path={ENV.ROUTES.OVERVIEW} exact={false}>
-            <App AppRouting={appRouting} store={store} />
-          </Route>
-        </Switch>
+        <Routes>
+          <Route
+            path={`${ENV.ROUTES.OVERVIEW}/*`}
+            element={<App AppRouting={appRouting} store={store} history={history} />}
+          />
+        </Routes>
       </Provider>
     </Router>
   );

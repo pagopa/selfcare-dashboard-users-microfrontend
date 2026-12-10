@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { Provider } from 'react-redux';
-import { Route, Router, Switch } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
+import Router from '../../../../utils/HistoryRouter';
 import '../../../../locale';
 // import { verifyMockExecution as verifyLoginMockExecution } from '../../../__mocks__/@pagopa/selfcare-common-frontend/decorators/withLogin';
 import { mockedParties } from '../../../../microcomponents/mock_dashboard/data/party';
@@ -33,21 +34,22 @@ const renderApp = async (injectedStore?: ReturnType<typeof createStore>) => {
   render(
     <Provider store={store}>
       <Router history={history}>
-        <Switch>
-          <Route path="/:partyId" exact={true}>
-            <AddUsersPage
+        <Routes>
+          <Route
+            path="/:partyId"
+            element={
+              <AddUsersPage
               party={mockedParties[0]}
               activeProducts={mockedPartyProducts}
               productsRolesMap={{
                 [mockedPartyProducts[0].id]: productRoles2ProductRolesList(mockedProductRoles),
               }}
-            />
-          </Route>
-          <Route path="/dashboard/1/users/newUserId" exact={true}>
-            Test Completato
-          </Route>
-          <Route path="*"> {history.location.pathname}</Route>
-        </Switch>
+              />
+            }
+          />
+          <Route path="/dashboard/1/users/newUserId" element={<>Test Completato</>} />
+          <Route path="*" element={<>{history.location.pathname}</>} />
+        </Routes>
       </Router>
     </Provider>
   );
