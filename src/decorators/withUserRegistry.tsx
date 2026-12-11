@@ -4,13 +4,13 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { uniqueId } from 'lodash';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { useHistory } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useUserRegistry } from '../hooks/useUserRegistry';
 import { Party } from '../model/Party';
 import { UserRegistry } from '../model/UserRegistry';
 import { DASHBOARD_USERS_ROUTES } from '../routes';
 import { ENV } from '../utils/env';
+import { requireUserRouteParams } from '../utils/routeParams';
 
 export type withUserRegistryProps = {
   user: UserRegistry;
@@ -28,11 +28,11 @@ export default function withUserRegistry<T extends withUserRegistryProps>(
   const displayName = WrappedComponent.displayName || WrappedComponent.name || 'Component';
 
   const ComponentUserRegistry = (props: T) => {
-    const { partyId, userId } = useParams<UserUrlParams>();
+    const { partyId, userId } = requireUserRouteParams(useParams<UserUrlParams>(), 'withUserRegistry');
     const fetchUser = useUserRegistry();
     const [user, setUser] = useState<UserRegistry | null>();
     const addError = useErrorDispatcher();
-    const history = useHistory();
+    const history = useNavigate();
     const { getAllProductsWithPermission } = usePermissions();
     const canSeeUsers =
       getAllProductsWithPermission(Actions.ListProductUsers).length > 0 ||
@@ -52,7 +52,7 @@ export default function withUserRegistry<T extends withUserRegistryProps>(
               techDescription: `Selected an invalid user Id ${userId} and/or party id ${partyId}`,
               toNotify: false,
               error: new Error('INVALID_PARTY_USER_ID_PARTY_ID'),
-              onClose: () => history.push(goBackUrl),
+              onClose: () => history(goBackUrl),
               displayableDescription: "Impossibile trovare l'utente selezionato",
             });
           }
@@ -72,11 +72,9 @@ export default function withUserRegistry<T extends withUserRegistryProps>(
 
     useEffect(() => {
       if (!canSeeUsers) {
-        history.push(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId }));
-      } else if (partyId && userId) {
-        doFetch();
+        void history(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId }));
       } else {
-        throw new Error('Using withUserRegistry decorator under a path without partyId or userId');
+        doFetch();
       }
     }, [partyId, userId, canSeeUsers]);
 

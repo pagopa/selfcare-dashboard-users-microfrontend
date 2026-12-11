@@ -1,10 +1,10 @@
 import { ThemeProvider } from '@mui/material';
 import { theme } from '@pagopa/mui-italia';
-import { Router } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { render } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
 import { createStore } from '../redux/store';
+import HistoryRouter from './HistoryRouter';
 
 export const renderWithProviders = (
   component: React.ReactElement,
@@ -14,11 +14,11 @@ export const renderWithProviders = (
   const store = injectedStore ? injectedStore : createStore();
   const history = injectedHistory ? injectedHistory : createMemoryHistory();
   render(
-    <Router history={history}>
+    <HistoryRouter history={history}>
       <Provider store={store}>
         <ThemeProvider theme={theme}>{component}</ThemeProvider>
       </Provider>
-    </Router>
+    </HistoryRouter>
   );
   return { store, history };
 };

@@ -18,6 +18,9 @@ applyTo: "vite.config.ts,src/remotes/**,src/microcomponents/**,src/model/**,src/
 - `src/bootstrap.tsx` loads the standalone mock dashboard in development.
   Its store, theme, user, and fixtures simulate the host; production remotes use
   the real host context. Update the harness alongside changes to remote props.
+- Standalone `AppRouting` paths are relative to `ENV.ROUTES.OVERVIEW`. Pass the
+  store to `HistoryRouter` to bridge history blocking to the shared unload
+  confirmation modal; production navigation protection belongs to the host.
 - The harness derives active products from institution onboarding status and
   populates permissions from `userProductActions`. Product fixtures alone do
   not grant access or make a product active.

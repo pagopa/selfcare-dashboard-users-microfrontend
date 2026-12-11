@@ -12,10 +12,12 @@ applyTo: "**/__tests__/**,src/**/*.test.{ts,tsx},src/setupTests.ts,vitest.config
   mock setup. Restore environment overrides with `vi.unstubAllEnvs()`.
 - `src/setupTests.ts` installs jest-dom and Italian i18n resources. UI text
   assertions normally use Italian.
-- For integration tests, use a real `createStore()` with `<Provider>` and a
-  react-router v5 `<Router>` with `createMemoryHistory`. The remote rendering
-  helper in `src/remotes/__tests__/RenderComponents/RenderComponentUser.test.tsx`
-  demonstrates the mock-dashboard wiring; use it when that setup fits the test.
+- For integration tests, use a real `createStore()` with `<Provider>` and the
+  project `HistoryRouter` with `createMemoryHistory` from `history`. When testing
+  a remote route, mount it under the same host route context used in production;
+  do not add a nested router. The remote rendering helper in
+  `src/remotes/__tests__/RenderComponents/RenderComponentUser.test.tsx`
+  demonstrates the mock-dashboard wiring.
 - Supply realistic product permissions for permission-dependent pages. The
   standalone dashboard maps `userProductActions` into the permissions store.
 - Run one file with `yarn vitest run <path>` or a named test with

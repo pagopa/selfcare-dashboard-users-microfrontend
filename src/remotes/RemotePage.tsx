@@ -1,4 +1,3 @@
-import { Router } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from '@mui/material';
 import { I18nextProvider } from 'react-i18next';
@@ -12,7 +11,7 @@ type Props = DashboardMicrocomponentsProps & {
   children: ReactNode;
 };
 
-const RemotePage = ({ history, store, i18n, theme, children, CONFIG }: Props) => {
+const RemotePage = ({ store, i18n, theme, children, CONFIG }: Props) => {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -32,11 +31,9 @@ const RemotePage = ({ history, store, i18n, theme, children, CONFIG }: Props) =>
 
   return (
     <Provider store={store}>
-      <Router history={history}>
-        <I18nextProvider i18n={i18n}>
-          <ThemeProvider theme={theme}>{children}</ThemeProvider>
-        </I18nextProvider>
-      </Router>
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider theme={theme}>{children}</ThemeProvider>
+      </I18nextProvider>
     </Provider>
   );
 };

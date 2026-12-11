@@ -21,7 +21,7 @@ import { useFormik } from 'formik';
 import { uniqueId } from 'lodash';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { useIsMobile } from '../../../hooks/useIsMobile';
 import { Party } from '../../../model/Party';
 import { PartyUserOnEdit } from '../../../model/PartyUser';
@@ -130,7 +130,7 @@ export default function EditUserRegistryForm({ party, user, goBack }: Readonly<P
   const setLoadingSaveUser = useLoading(LOADING_TASK_SAVE_PARTY_USER);
   const addError = useErrorDispatcher();
   const addNotify = useUserNotify();
-  const history = useHistory();
+  const history = useNavigate();
   const location = useLocation();
   const mobilePhoneRef = useRef<HTMLInputElement>(null);
   const queryParams = new URLSearchParams(location.search);
@@ -371,15 +371,13 @@ export default function EditUserRegistryForm({ party, user, goBack }: Readonly<P
             variant="outlined"
             onClick={() =>
               onExit(() =>
-                history.push(
-                  resolvePathVariables(
+                history(resolvePathVariables(
                     DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.PARTY_USER_DETAIL.path,
                     {
                       partyId: party.partyId,
                       userId: user.id,
                     }
-                  )
-                )
+                  ))
               )
             }
           >

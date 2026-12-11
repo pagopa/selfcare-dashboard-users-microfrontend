@@ -21,7 +21,7 @@ import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils
 import { useFormik } from 'formik';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useIsMobile } from '../../../../../hooks/useIsMobile';
 import { Party } from '../../../../../model/Party';
 import { AddedUsersList, PartyUserOnCreation, TextTransform } from '../../../../../model/PartyUser';
@@ -94,7 +94,7 @@ export default function AddUserForm({
   const addNotify = useUserNotify();
   const isMobile = useIsMobile('lg');
 
-  const history = useHistory();
+  const history = useNavigate();
 
   // const [validTaxcode, setValidTaxcode] = useState<string>();
   const [userProduct, setUserProduct] = useState<Product>();
@@ -166,8 +166,7 @@ export default function AddUserForm({
   const goBackInner =
     goBack ??
     (() =>
-      history.push(
-        resolvePathVariables(
+      history(resolvePathVariables(
           selectedProduct
             ? DASHBOARD_USERS_ROUTES.PARTY_PRODUCT_USERS.path
             : DASHBOARD_USERS_ROUTES.PARTY_USERS.path,
@@ -175,8 +174,7 @@ export default function AddUserForm({
             partyId: party.partyId,
             productId: userProduct?.id ?? '',
           }
-        )
-      ));
+        )));
 
   useEffect(() => {
     const isEnabled = products.filter((p) =>

@@ -4,7 +4,7 @@ import useLoading from '@pagopa/selfcare-common-frontend/lib/hooks/useLoading';
 import useUserNotify from '@pagopa/selfcare-common-frontend/lib/hooks/useUserNotify';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party, UserStatus } from '../../../model/Party';
 import { PartyUserDetail, PartyUserProduct, PartyUserProductRole } from '../../../model/PartyUser';
 import { ProductRolesLists, transcodeProductRole2Title } from '../../../model/ProductRole';
@@ -41,7 +41,7 @@ export default function UserProductActions({
   const setLoading = useLoading(LOADING_TASK_UPDATE_PARTY_USER_STATUS);
   const addError = useErrorDispatcher();
   const addNotify = useUserNotify();
-  const history = useHistory();
+  const history = useNavigate();
 
   const moreRolesOnProduct = product.roles.length > 1;
   const haveMoreProducts = user.products.length > 1;
@@ -55,7 +55,7 @@ export default function UserProductActions({
         if (moreRolesOnProduct) {
           fetchPartyUser();
         } else {
-          history.push(resolvePathVariables(ENV.ROUTES.USERS, { partyId: party.partyId }));
+          void history(resolvePathVariables(ENV.ROUTES.USERS, { partyId: party.partyId }));
         }
         addNotify({
           component: 'Toast',

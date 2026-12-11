@@ -4,13 +4,14 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { uniqueId } from 'lodash';
 import { useEffect, useState } from 'react';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useUserDetail } from '../hooks/useUserDetail';
 import { Party } from '../model/Party';
 import { PartyUserDetail } from '../model/PartyUser';
 import { ProductsMap } from '../model/Product';
 import { DASHBOARD_USERS_ROUTES } from '../routes';
 import { ENV } from '../utils/env';
+import { requireUserRouteParams } from '../utils/routeParams';
 
 export type withUserDetailProps = {
   partyUser: PartyUserDetail;
@@ -30,11 +31,14 @@ export default function withUserDetail<T extends withUserDetailProps>(
   const displayName = WrappedComponent.displayName || WrappedComponent.name || 'Component';
 
   const ComponentWithUserDetail = (props: T) => {
-    const { partyId, userId, productId } = useParams<UserUrlParams>();
+    const { partyId, userId, productId } = requireUserRouteParams(
+      useParams<UserUrlParams>(),
+      'withUserDetail'
+    );
     const fetchUserDetail = useUserDetail();
     const [partyUser, setPartyUser] = useState<PartyUserDetail | null>();
     const addError = useErrorDispatcher();
-    const history = useHistory();
+    const history = useNavigate();
     const { getAllProductsWithPermission } = usePermissions();
     const canSeeUsers =
       getAllProductsWithPermission(Actions.ListProductUsers).length > 0 ||
@@ -59,7 +63,7 @@ export default function withUserDetail<T extends withUserDetailProps>(
               techDescription: `Selected an invalid user Id ${userId} and/or institution id ${partyId}`,
               toNotify: false,
               error: new Error('INVALID_PARTY_USER_ID_INSTITUTION_ID'),
-              onClose: () => history.push(goBackUrl),
+              onClose: () => history(goBackUrl),
               displayableDescription: "Impossibile trovare l'utente selezionato",
             });
           }
@@ -79,11 +83,9 @@ export default function withUserDetail<T extends withUserDetailProps>(
 
     useEffect(() => {
       if (!canSeeUsers) {
-        history.push(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId }));
-      } else if (partyId && userId) {
-        doFetch();
+        void history(resolvePathVariables(ENV.ROUTES.OVERVIEW, { partyId }));
       } else {
-        throw new Error('Using withUserDetail decorator under a path without partyId or userId');
+        doFetch();
       }
     }, [partyId, userId, canSeeUsers]);
 

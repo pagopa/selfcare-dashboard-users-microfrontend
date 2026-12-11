@@ -7,7 +7,7 @@ import { handleErrors } from '@pagopa/selfcare-common-frontend/lib/services/erro
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { isPagoPaUser } from '@pagopa/selfcare-common-frontend/lib/utils/storage';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../../model/Party';
 import { AllUserInfo, PartyProductUser } from '../../../../model/PartyUser';
 import { Product, ProductsMap } from '../../../../model/Product';
@@ -49,7 +49,7 @@ const UsersTableProduct = ({
 }: Props) => {
   const currentUser = useAppSelector(userSelectors.selectLoggedUser);
 
-  const history = useHistory();
+  const history = useNavigate();
 
   const [users, setUsers] = useState<PageResource<PartyProductUser | AllUserInfo>>({
     content: [],
@@ -226,7 +226,7 @@ const UsersTableProduct = ({
           })
         }
         onRowClick={(partyUser) =>
-          history.push(resolvePathVariables(userDetailUrl, { userId: partyUser.id }))
+          history(resolvePathVariables(userDetailUrl, { userId: partyUser.id }))
         }
       />
     );

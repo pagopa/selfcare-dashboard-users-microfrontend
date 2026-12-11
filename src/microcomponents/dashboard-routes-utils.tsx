@@ -1,9 +1,9 @@
-import { Route, Switch } from 'react-router-dom';
+import { Route } from 'react-router';
+import { useMemo } from 'react';
 import * as H from 'history';
 import { Store } from 'redux';
 import { i18n } from 'i18next';
 import { Theme } from '@mui/material';
-import { useMemo } from 'react';
 import { CONFIG } from '@pagopa/selfcare-common-frontend/lib/config/env';
 import { RouteConfig, RoutesObject } from '../routes';
 import { Party } from '../model/Party';
@@ -55,33 +55,55 @@ export const buildRoutes = (
   activeProducts: Array<Product>,
   productsMap: ProductsMap,
   decorators: DashboardDecoratorsType,
-  rs: RoutesObject
-) =>
-  Object.values(rs).map((route, i) => {
+  rs: RoutesObject,
+  basePath?: string
+): Array<React.ReactElement> =>
+  Object.values(rs).flatMap((route, i) => {
     const { path, exact, component: Component, subRoutes } = route;
-    const decoratorResult = useMemo(
-      () => (Component ? reduceDecorators(decorators, route) : undefined),
-      []
-    );
-    const WrappedComponent = useMemo(
-      () => (Component && decoratorResult ? decoratorResult(Component) : undefined),
-      []
-    );
-    return (
-      <Route path={path} exact={exact} key={i}>
-        {WrappedComponent && (
-          <WrappedComponent
-            party={party}
-            products={products}
-            activeProducts={activeProducts}
-            productsMap={productsMap}
-          />
-        )}
-        {subRoutes && (
-          <Switch>
-            {buildRoutes(party, products, activeProducts, productsMap, decorators, subRoutes)}
-          </Switch>
-        )}
-      </Route>
-    );
+    const relativePath =
+      basePath && path.startsWith(basePath) ? path.slice(basePath.length).replace(/^\//, '') : path;
+    return [
+      ...(Component
+        ? [
+            <Route
+              key={`${path}-${i}`}
+              path={
+                exact === false && !relativePath.includes('*')
+                  ? `${relativePath.replace(/\/$/, '')}/*`
+                  : relativePath
+              }
+              element={
+                <RouteContent
+                  route={route}
+                  decorators={decorators}
+                  party={party}
+                  products={products}
+                  activeProducts={activeProducts}
+                  productsMap={productsMap}
+                />
+              }
+            />,
+          ]
+        : []),
+      ...(subRoutes
+        ? buildRoutes(party, products, activeProducts, productsMap, decorators, subRoutes, basePath)
+        : []),
+    ];
   });
+
+const RouteContent = ({
+  route,
+  decorators,
+  ...pageProps
+}: DashboardPageProps & { route: RouteConfig; decorators: DashboardDecoratorsType }) => {
+  const { withProductRolesMap, withSelectedProductRoles, withSelectedProduct } = decorators;
+  const WrappedComponent = useMemo(
+    () =>
+      reduceDecorators(
+        { withProductRolesMap, withSelectedProductRoles, withSelectedProduct },
+        route
+      )(route.component!),
+    [route, withProductRolesMap, withSelectedProductRoles, withSelectedProduct]
+  );
+  return <WrappedComponent {...pageProps} />;
+};

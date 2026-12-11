@@ -2,7 +2,7 @@ import { Grid, styled, Typography } from '@mui/material';
 import { TitleBox } from '@pagopa/selfcare-common-frontend/lib';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import ProductNavigationBar from '../../../components/ProductNavigationBar';
 import withUserDetail, { withUserDetailProps } from '../../../decorators/withUserDetail';
 import { Party } from '../../../model/Party';
@@ -26,7 +26,7 @@ type Props = {
 
 function AddProductToUserPage({ party, activeProducts, productsRolesMap, partyUser }: Props) {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [currentSelectedProduct, setCurrentSelectedProduct] = useState<Product | undefined>();
   const [addedUserList, setAddedUserList] = useState<Array<AddedUsersList>>([]);
@@ -42,15 +42,7 @@ function AddProductToUserPage({ party, activeProducts, productsRolesMap, partyUs
   };
 
   const goBack = () => {
-    history.goBack();
-    /*
-    history.push(
-      resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.PARTY_USER_DETAIL.path, {
-        partyId: party.partyId,
-        userId: partyUser.id,
-      })
-    );
-    */
+    void history(-1);
   };
 
 

@@ -6,7 +6,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../model/Party';
 import { PartyGroup } from '../../../model/PartyGroup';
 import { PartyUserDetail, PartyUserProduct, partyUserDetail2User } from '../../../model/PartyUser';
@@ -34,7 +34,7 @@ export default function UserProductGroups({ user, party, product, userProduct }:
   const [userGroupsComplement, setUserGroupsComplement] = useState<Array<PartyGroup>>([]);
   const setLoading = useLoading(LOADING_TASK_UPDATE_PARTY_USER_STATUS);
   const theme = useTheme();
-  const history = useHistory();
+  const history = useNavigate();
   const addError = useErrorDispatcher();
   const currentUser = partyUserDetail2User(user);
   const userProductRoleSuspended = userProduct.roles.every((p) => p.status === 'SUSPENDED');
@@ -118,12 +118,10 @@ export default function UserProductGroups({ user, party, product, userProduct }:
           userGroups?.map((g) => (
             <Chip
               onClick={() =>
-                history.push(
-                  resolvePathVariables(ENV.ROUTES.GROUP_DETAIL, {
+                history(resolvePathVariables(ENV.ROUTES.GROUP_DETAIL, {
                     partyId: party.partyId,
                     groupId: g.id,
-                  })
-                )
+                  }))
               }
               label={g.name}
               key={g.id}

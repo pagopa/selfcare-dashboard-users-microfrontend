@@ -6,7 +6,7 @@ import TitleBox from '@pagopa/selfcare-common-frontend/lib/components/TitleBox';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { RoleEnum } from '../../../api/generated/onboarding/UserDto';
 import ProductNavigationBar from '../../../components/ProductNavigationBar';
 import { Party } from '../../../model/Party';
@@ -30,7 +30,7 @@ type Props = {
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export default function AddUsersPage({ party, activeProducts, productsRolesMap }: Props) {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const addError = useErrorDispatcher();
   const setLoading = useLoading(LOADING_TASK_GET_USER_ADMIN_COUNT);
 
@@ -57,7 +57,7 @@ export default function AddUsersPage({ party, activeProducts, productsRolesMap }
   };
 
   const goBack = () => {
-    history.push(resolvePathVariables(ENV.ROUTES.USERS, { partyId: party.partyId }));
+    void history(resolvePathVariables(ENV.ROUTES.USERS, { partyId: party.partyId }));
   };
 
   const usersPathWithProduct = `${resolvePathVariables(ENV.ROUTES.USERS, {
@@ -128,7 +128,7 @@ export default function AddUsersPage({ party, activeProducts, productsRolesMap }
         }
         onConfirmLabel={t('userEdit.addForm.adminLimit.modifyButton')}
         onConfirm={() => {
-          history.push(usersPathWithProduct);
+          void history(usersPathWithProduct);
           setOpenAminMaxLimitsModal(false);
         }}
         onCloseLabel={t('userEdit.addForm.adminLimit.backButton')}

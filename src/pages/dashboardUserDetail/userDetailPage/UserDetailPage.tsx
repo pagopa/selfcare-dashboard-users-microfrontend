@@ -10,7 +10,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import ProductNavigationBar from '../../../components/ProductNavigationBar';
 import withUserDetail from '../../../decorators/withUserDetail';
 import { Party } from '../../../model/Party';
@@ -44,7 +44,7 @@ function UserDetailPage({
   productsMap,
 }: Props) {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
   const setLoading = useLoading(LOADING_TASK_UPDATE_PARTY_USER_STATUS);
   const addError = useErrorDispatcher();
   const addNotify = useUserNotify();
@@ -67,25 +67,21 @@ function UserDetailPage({
   }, [party]);
 
   const goEdit = () =>
-    history.push(
-      resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.EDIT_USER.path, {
+    history(resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.EDIT_USER.path, {
         partyId: party.partyId,
         userId: partyUser.id,
-      })
-    );
+      }));
 
   const goToUsersSection = () =>
-    history.push(
-      resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.path, {
+    history(resolvePathVariables(DASHBOARD_USERS_ROUTES.PARTY_USERS.path, {
         partyId: party.partyId,
-      })
-    );
+      }));
 
   const onDelete = () => {
     setLoading(true);
     deletePartyUser(party, partyUser, product, product.roles[0])
       .then((_) => {
-        goToUsersSection();
+        void goToUsersSection();
         addNotify({
           component: 'Toast',
           id: 'DELETE_PARTY_USER',
