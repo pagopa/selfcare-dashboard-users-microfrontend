@@ -9,6 +9,7 @@ import { Party, UserStatus } from '../../../model/Party';
 import { PartyUserDetail, PartyUserProduct, PartyUserProductRole } from '../../../model/PartyUser';
 import { ProductRolesLists, transcodeProductRole2Title } from '../../../model/ProductRole';
 import { updatePartyUserStatus } from '../../../services/usersService';
+import { announce } from '../../../utils/announce';
 import { LOADING_TASK_UPDATE_PARTY_USER_STATUS, PRODUCT_IDS } from '../../../utils/constants';
 import { ENV } from '../../../utils/env';
 import { deletePartyUser } from './../../../services/usersService';
@@ -57,12 +58,14 @@ export default function UserProductActions({
         } else {
           void history(resolvePathVariables(ENV.ROUTES.USERS, { partyId: party.partyId }));
         }
+        const deleteMessage = moreRolesOnProduct
+          ? t('userDetail.actions.delete.userRoleDelete')
+          : t('userDetail.actions.delete.userDelete');
+        announce(deleteMessage);
         addNotify({
           component: 'Toast',
           id: 'DELETE_PARTY_USER',
-          title: moreRolesOnProduct
-            ? t('userDetail.actions.delete.userRoleDelete')
-            : t('userDetail.actions.delete.userDelete'),
+          title: deleteMessage,
           message: '',
         });
       })

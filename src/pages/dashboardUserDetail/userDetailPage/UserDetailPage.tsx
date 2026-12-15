@@ -18,6 +18,7 @@ import { PartyUserDetail } from '../../../model/PartyUser';
 import { Product, ProductsMap } from '../../../model/Product';
 import { ProductsRolesMap, transcodeProductRole2Title } from '../../../model/ProductRole';
 import { DASHBOARD_USERS_ROUTES } from '../../../routes';
+import { announce } from '../../../utils/announce';
 import { EVENTS, LOADING_TASK_UPDATE_PARTY_USER_STATUS } from '../../../utils/constants';
 import { getAppArea } from '../../../utils/utils';
 import UserDetail from '../components/UserDetail';
@@ -82,6 +83,7 @@ function UserDetailPage({
     deletePartyUser(party, partyUser, product, product.roles[0])
       .then((_) => {
         void goToUsersSection();
+        announce(t('userDetail.actions.delete.userDelete'));
         addNotify({
           component: 'Toast',
           id: 'DELETE_PARTY_USER',
