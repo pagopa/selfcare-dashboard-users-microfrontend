@@ -3,7 +3,6 @@ import { createMemoryHistory } from 'history';
 import '../../../locale';
 import { renderComponent } from '../../../remotes/__tests__/RenderComponents/RenderComponentUser.test';
 
-
 vi.mock('@pagopa/selfcare-common-frontend/lib/decorators/withLogin', () => ({
   __esModule: true,
   default: (Component: any) => Component,
@@ -22,12 +21,15 @@ test('render test', async () => {
   await renderApp();
 });
 
-test.skip('test back button', async () => {
+test('test back button announces loading', async () => {
   const { history } = await renderApp();
-  const backButton = screen.getAllByRole('button', { name: 'Esci' });
+  const backButton = screen.getByRole('button', { name: 'Esci' });
 
-  fireEvent.click(backButton[1]);
+  fireEvent.click(backButton);
   await waitFor(() => expect(history.location.pathname).toBe('/dashboard/onboarded/users/uid'));
+  await waitFor(() =>
+    expect(document.getElementById('sr-announcer')).toHaveTextContent('Caricamento in corso.')
+  );
 });
 
 test('test with no modify, so disabled button', async () => {
@@ -43,7 +45,6 @@ test('test with email and confirm email modified but different, so disabled butt
 
   const confirmButton = screen.getByRole('button', { name: 'Continua' });
   expect(confirmButton).toBeEnabled();
-
 
   const email = document.getElementById('email');
   const confirmEmail = document.getElementById('confirmEmail');
