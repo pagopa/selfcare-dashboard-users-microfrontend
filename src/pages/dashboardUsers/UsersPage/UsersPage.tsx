@@ -1,10 +1,9 @@
 import CheckIcon from '@mui/icons-material/Check';
 import CopyAllIcon from '@mui/icons-material/CopyAll';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import { Alert, Button, Grid, Stack, Tab, Tabs } from '@mui/material';
+import { Alert, Button, Grid, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { ButtonNaked } from '@pagopa/mui-italia';
 import { usePermissions } from '@pagopa/selfcare-common-frontend/lib';
-import TitleBox from '@pagopa/selfcare-common-frontend/lib/components/TitleBox';
 import { useFocus } from '@pagopa/selfcare-common-frontend/lib/hooks/useFocus';
 import { useUnloadEventOnExit } from '@pagopa/selfcare-common-frontend/lib/hooks/useUnloadEventInterceptor';
 import { trackEvent } from '@pagopa/selfcare-common-frontend/lib/services/analyticsService';
@@ -92,9 +91,9 @@ function UsersPage({ party, activeProducts, productsMap, productsRolesMap }: Rea
   const [productsFetchStatus, setProductsFetchStatus] =
     useState<Record<string, { loading: boolean; noData: boolean }>>(initProductFetchStatus);
 
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const titleRef = useRef<HTMLElement>(null);
 
-  useFocus(buttonRef, buttonRef.current);
+  useFocus(titleRef, titleRef.current);
 
   useEffect(() => {
     setFilters(emptyFilters);
@@ -181,13 +180,18 @@ function UsersPage({ party, activeProducts, productsMap, productsRolesMap }: Rea
       <Grid container p={3} sx={{ backgroundColor: '#F5F5F5' }}>
         <Grid container item xs={12} sx={{ display: 'flex' }}>
           <Grid item xs={9} alignItems="flex-end">
-            <TitleBox
-              variantTitle="h4"
-              variantSubTitle="body1"
-              title={t('usersPage.title')}
-              subTitle={renderSubTitle()}
-              mbTitle={2}
-            />
+            <Grid container>
+              <Grid item xs={12} mb={2}>
+                <Typography ref={titleRef} tabIndex={-1} variant="h4" sx={{ outline: 'none' }}>
+                  {t('usersPage.title')}
+                </Typography>
+              </Grid>
+              <Grid item xs={12}>
+                <Typography variant="body1" sx={{ fontSize: '18px' }}>
+                  {renderSubTitle()}
+                </Typography>
+              </Grid>
+            </Grid>
           </Grid>
           {canAddUser && (
             <Grid
@@ -210,7 +214,6 @@ function UsersPage({ party, activeProducts, productsMap, productsRolesMap }: Rea
                       })
                     )
                   }
-                  ref={buttonRef}
                   tabIndex={0}
                 >
                   {t('usersTable.addButton')}
