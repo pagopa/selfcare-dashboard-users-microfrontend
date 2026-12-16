@@ -31,13 +31,19 @@ const renderApp = async (partyId: string = 'onboarded') => {
   await waitFor(() => screen.getAllByText('Nome')[0]);
   await waitFor(() =>
     screen.getByText(
-      "Visualizza e gestisci i ruoli assegnati agli utenti per i prodotti a cui l'ente ha aderito."
+      'Visualizza e gestisci i ruoli assegnati agli utenti per i prodotti a cui l’ente ha aderito.'
     )
   );
   await waitFor(() => screen.getAllByText('loggedName.b@email.it'));
 
   return output;
 };
+
+test('focuses the users page heading', async () => {
+  await renderApp();
+
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Utenti' }));
+});
 
 test.skip('test render', async () => {
   await renderApp();
