@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import ProductNavigationBar from '../../components/ProductNavigationBar';
 import withUserRegistry, { withUserRegistryProps } from '../../decorators/withUserRegistry';
 import { DASHBOARD_USERS_ROUTES } from '../../routes';
+import { announce } from '../../utils/announce';
 import EditUserRegistryForm from './components/EditUserRegistryForm';
 
 type Props = withUserRegistryProps;
@@ -20,6 +21,11 @@ function EditUserRegistryPage({ party, user }: Readonly<Props>) {
         userId: user.id,
       }));
 
+  const exitToUserDetail = () => {
+    announce(t('accessibility.loading'));
+    void goBackToUserDetail();
+  };
+
   return (
     <Grid
       container
@@ -33,7 +39,7 @@ function EditUserRegistryPage({ party, user }: Readonly<Props>) {
         <Grid item xs={12} mb={2}>
           <ProductNavigationBar
             showBackComponent={true}
-            goBack={goBackToUserDetail}
+            goBack={exitToUserDetail}
             backLabel={t('userPagesPath.exit')}
             colorBackComponent="primary.main"
           />

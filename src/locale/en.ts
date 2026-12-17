@@ -1,4 +1,7 @@
 export default {
+  accessibility: {
+    loading: 'Loading.',
+  },
   session: {
     expired: {
       title: 'Session expired',

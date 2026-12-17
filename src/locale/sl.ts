@@ -1,4 +1,7 @@
 export default {
+  accessibility: {
+    loading: 'Nalaganje v teku.',
+  },
   session: {
     expired: {
       title: 'Seja je potekla',

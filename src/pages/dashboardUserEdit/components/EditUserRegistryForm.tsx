@@ -27,6 +27,7 @@ import { Party } from '../../../model/Party';
 import { PartyUserOnEdit } from '../../../model/PartyUser';
 import { DASHBOARD_USERS_ROUTES } from '../../../routes';
 import { updatePartyUser } from '../../../services/usersService';
+import { announce } from '../../../utils/announce';
 import { EVENTS, LOADING_TASK_SAVE_PARTY_USER } from '../../../utils/constants';
 import { isPnpgOrImprese, isValidPhone } from '../../../utils/utils';
 
@@ -369,7 +370,8 @@ export default function EditUserRegistryForm({ party, user, goBack }: Readonly<P
           <Button
             color="primary"
             variant="outlined"
-            onClick={() =>
+            onClick={() => {
+              announce(t('accessibility.loading'));
               onExit(() =>
                 history(resolvePathVariables(
                     DASHBOARD_USERS_ROUTES.PARTY_USERS.subRoutes.PARTY_USER_DETAIL.path,
@@ -378,8 +380,8 @@ export default function EditUserRegistryForm({ party, user, goBack }: Readonly<P
                       userId: user.id,
                     }
                   ))
-              )
-            }
+              );
+            }}
           >
             {t('userEdit.editRegistryForm.backButton')}
           </Button>

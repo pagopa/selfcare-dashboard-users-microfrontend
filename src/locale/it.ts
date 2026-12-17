@@ -2,6 +2,7 @@ export default {
   accessibility: {
     filterUsers: 'Filtri applicati. Risultati aggiornati.',
     removeFilters: 'Filtri rimossi. Tutti i risultati sono visibili.',
+    loading: 'Caricamento in corso.',
   },
   session: {
     expired: {
